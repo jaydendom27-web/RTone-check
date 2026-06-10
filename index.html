@@ -1,0 +1,964 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0f2440">
+<title>래미안 트리니원 59타입 입주자 사전 점검표</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap');
+  :root{
+    --primary:#1B3A5C;--primary-l:#2a5580;--primary-d:#0f2440;
+    --accent:#C8963E;--accent-l:#e6c47a;
+    --bg:#F4F5F7;--white:#fff;
+    --g50:#f9fafb;--g100:#f3f4f6;--g200:#e5e7eb;--g300:#d1d5db;
+    --g400:#9ca3af;--g500:#6b7280;--g600:#4b5563;--g700:#374151;
+    --ok:#16a34a;--ok-bg:#dcfce7;--ng:#dc2626;--ng-bg:#fee2e2;
+    --na:#64748b;--na-bg:#f1f5f9;
+    --r:12px;--sh:0 1px 8px rgba(27,58,92,.06);
+  }
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html{scroll-behavior:smooth}
+  body{font-family:'Noto Sans KR','Pretendard','Malgun Gothic','Apple SD Gothic Neo',-apple-system,sans-serif;background:var(--bg);color:var(--g700);line-height:1.6;-webkit-font-smoothing:antialiased}
+  button,input,textarea{font-family:inherit}
+
+  /* ===== HEADER ===== */
+  .hdr{background:linear-gradient(135deg,var(--primary) 0%,var(--primary-d) 100%);color:#fff;position:sticky;top:0;z-index:100;box-shadow:0 4px 20px rgba(0,0,0,.18)}
+  .hdr-in{max-width:900px;margin:0 auto;padding:14px 16px 12px}
+  .brand{display:flex;align-items:center;gap:11px}
+  .brand-mark{width:40px;height:40px;background:var(--accent);border-radius:10px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:20px;color:#fff;flex-shrink:0}
+  .brand h1{font-size:16px;font-weight:700;letter-spacing:-.3px;line-height:1.35}
+  .brand-sub{font-size:11px;color:var(--accent-l);font-weight:400;margin-top:1px}
+  .prog-wrap{display:flex;align-items:center;gap:10px;margin-top:11px;background:rgba(255,255,255,.1);border-radius:14px;padding:7px 13px}
+  .prog-bg{flex:1;height:7px;background:rgba(255,255,255,.18);border-radius:4px;overflow:hidden}
+  .prog-fill{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent-l));border-radius:4px;transition:width .35s ease;width:0}
+  .prog-txt{font-size:12px;font-weight:600;text-align:right;white-space:nowrap}
+
+  /* ===== 빠른 이동 내비 ===== */
+  .qnav{background:#fff;border-bottom:1px solid var(--g200);position:sticky;top:0;z-index:99;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+  .qnav::-webkit-scrollbar{display:none}
+  .qnav-in{max-width:900px;margin:0 auto;display:flex;gap:7px;padding:9px 14px;width:max-content;min-width:100%}
+  .qchip{flex-shrink:0;display:inline-flex;align-items:center;gap:5px;padding:7px 13px;border-radius:18px;border:1.5px solid var(--g200);background:#fff;font-size:12px;font-weight:600;color:var(--g600);cursor:pointer;white-space:nowrap;transition:.15s}
+  .qchip .qn{font-size:11px;font-weight:600;color:var(--g400)}
+  .qchip.done{border-color:var(--ok);background:var(--ok-bg)}
+  .qchip.done .qn{color:var(--ok)}
+  .qchip.hasng{border-color:var(--ng)}
+  .qchip.hasng .qn{color:var(--ng)}
+
+  .ct{max-width:900px;margin:0 auto;padding:14px 12px 48px}
+
+  /* ===== 카드 ===== */
+  .card{background:var(--white);border-radius:var(--r);box-shadow:var(--sh);margin-bottom:13px;overflow:hidden}
+  .card-hdr{padding:13px 16px;font-size:14px;font-weight:700;color:var(--primary);display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--g100)}
+  .info-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;padding:14px 16px}
+  .fld label{display:block;font-size:11px;font-weight:600;color:var(--g500);margin-bottom:4px}
+  .fld input{width:100%;padding:11px 12px;border:1.5px solid var(--g200);border-radius:8px;font-size:14px;background:var(--g50);transition:.2s}
+  .fld input:focus{outline:none;border-color:var(--primary);background:#fff}
+
+  /* ===== 범례 ===== */
+  .lgd{display:flex;flex-wrap:wrap;gap:10px 14px;padding:11px 16px;font-size:12px;align-items:center}
+  .lgd-i{display:flex;align-items:center;gap:5px}
+  .lgd-dot{width:9px;height:9px;border-radius:50%;flex-shrink:0}
+  .fbadge{display:inline-flex;align-items:center;padding:1px 7px;border-radius:8px;font-size:10px;font-weight:600;white-space:nowrap}
+  .fbadge.h{background:#fee2e2;color:#991b1b}
+  .fbadge.m{background:#fef3c7;color:#92400e}
+
+  /* ===== 도구 행 ===== */
+  .toolrow{display:flex;justify-content:flex-end;margin-bottom:10px}
+  .mini-btn{padding:8px 14px;border-radius:8px;border:1.5px solid var(--g300);background:#fff;font-size:12px;font-weight:600;color:var(--g600);cursor:pointer}
+
+  /* ===== 공간(ROOM) ===== */
+  .room{border:1px solid var(--g200);margin-bottom:12px;border-radius:var(--r);overflow:hidden;background:var(--white);box-shadow:var(--sh);scroll-margin-top:110px}
+  .room-h{padding:14px 15px;background:var(--primary);color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:space-between;user-select:none;transition:.2s;min-height:52px}
+  .room-h:active{background:var(--primary-l)}
+  .room-h .left{display:flex;align-items:center;gap:10px;min-width:0}
+  .room-h .ico{width:32px;height:32px;background:rgba(255,255,255,.12);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0}
+  .room-h .nm{font-size:15px;font-weight:700}
+  .room-h .right{display:flex;align-items:center;gap:7px;flex-shrink:0}
+  .room-h .cnt{font-size:12px;font-weight:600;background:rgba(255,255,255,.18);padding:4px 11px;border-radius:11px;white-space:nowrap}
+  .room-h .ngdot{display:none;font-size:11px;font-weight:700;background:var(--ng);padding:3px 9px;border-radius:10px;white-space:nowrap}
+  .room-h .ngdot.show{display:inline-block}
+  .room-h .arr{font-size:11px;transition:transform .25s}
+  .room.coll .arr{transform:rotate(-90deg)}
+  .room.coll .room-b{display:none}
+
+  /* ===== 점검부위 ===== */
+  .zone{border-bottom:1px solid var(--g100)}
+  .zone:last-child{border-bottom:none}
+  .zone-h{padding:9px 16px;background:var(--g50);font-size:13px;font-weight:700;color:var(--primary-l);border-bottom:1px solid var(--g100)}
+
+  /* ===== 점검항목 ===== */
+  .tgt{border-bottom:1px solid var(--g100)}
+  .tgt:last-child{border-bottom:none}
+  .tgt-row{display:flex;align-items:center;gap:10px;padding:11px 16px;flex-wrap:wrap}
+  .tgt-name{flex:1;min-width:160px;font-size:14px;font-weight:500;display:flex;align-items:center;gap:5px;flex-wrap:wrap;line-height:1.45}
+  .tgt-name .star{color:var(--ng);font-size:13px}
+  .tgt-btns{display:flex;gap:6px;flex-shrink:0}
+  .tb{min-width:56px;min-height:42px;padding:8px 12px;border-radius:9px;border:1.5px solid var(--g300);font-size:13px;font-weight:700;cursor:pointer;background:var(--white);transition:.15s;line-height:1.2}
+  .tb:active{transform:scale(.96)}
+  .tb.ok{color:var(--ok)}.tb.ok.on{background:var(--ok);color:#fff;border-color:var(--ok)}
+  .tb.ng{color:var(--ng)}.tb.ng.on{background:var(--ng);color:#fff;border-color:var(--ng)}
+  .tb.na{color:var(--na)}.tb.na.on{background:var(--na);color:#fff;border-color:var(--na)}
+
+  /* ===== 하자유형 패널 ===== */
+  .dfp{display:none;padding:4px 16px 14px;background:#fbf6ef;border-top:1px dashed var(--g200)}
+  .dfp.show{display:block}
+  .dfp-tt{font-size:11px;font-weight:700;color:#92400e;margin:8px 0 7px}
+  .df-row{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:9px}
+  .df-chk input{display:none}
+  .df-chk label{display:inline-flex;align-items:center;min-height:36px;padding:7px 13px;border-radius:8px;font-size:13px;font-weight:500;border:1.5px solid var(--g200);cursor:pointer;transition:.15s;background:var(--white);color:var(--g600)}
+  .df-chk input:checked+label{background:var(--ng-bg);border-color:var(--ng);color:#991b1b;font-weight:700}
+  /* ===== 사진 첨부 ===== */
+  .ph-row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:9px;align-items:center}
+  .ph-add{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:64px;height:64px;border:1.5px dashed var(--g300);border-radius:10px;background:var(--white);color:var(--g500);font-size:11px;font-weight:600;cursor:pointer;line-height:1.2}
+  .ph-add:active{background:var(--g50)}
+  .ph-add .ic{font-size:19px}
+  .ph-thumb{position:relative;width:64px;height:64px;border-radius:10px;overflow:hidden;border:1.5px solid var(--g200);cursor:pointer;flex-shrink:0}
+  .ph-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+  .ph-thumb .ph-del{position:absolute;top:2px;right:2px;width:20px;height:20px;border-radius:50%;background:rgba(0,0,0,.6);color:#fff;border:none;font-size:12px;line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+  .ph-busy{font-size:12px;color:var(--g500)}
+  /* 사진 뷰어 */
+  .pv{position:fixed;inset:0;background:rgba(10,18,30,.92);z-index:300;display:none;flex-direction:column;align-items:center;justify-content:center;padding:18px}
+  .pv.show{display:flex}
+  .pv img{max-width:100%;max-height:74vh;border-radius:10px;background:#000}
+  .pv-cap{color:#cbd5e1;font-size:13px;margin-top:10px;text-align:center}
+  .pv-acts{display:flex;gap:10px;margin-top:14px}
+  .pv-btn{min-height:42px;padding:9px 20px;border-radius:9px;border:1.5px solid rgba(255,255,255,.4);background:transparent;color:#fff;font-size:13px;font-weight:600;cursor:pointer}
+  .pv-btn.danger{border-color:var(--ng);color:#fca5a5}
+
+  .df-note input{width:100%;padding:10px 12px;border:1.5px solid var(--g200);border-radius:8px;font-size:14px;background:var(--white)}
+  .df-note input:focus{outline:none;border-color:var(--primary)}
+  .df-note input::placeholder{color:var(--g400)}
+
+  /* ===== 하자 요약 ===== */
+  .ngsum-empty{padding:18px 16px;font-size:13px;color:var(--g400);text-align:center}
+  .ngsum-room{padding:10px 16px 4px;font-size:13px;font-weight:700;color:var(--primary)}
+  .ngsum-item{padding:7px 16px 9px 26px;font-size:13px;border-bottom:1px solid var(--g100);line-height:1.55}
+  .ngsum-item:last-child{border-bottom:none}
+  .ngsum-item b{color:var(--g700);font-weight:600}
+  .ngsum-item .dtag{color:var(--ng);font-weight:600}
+  .ngsum-item .dmemo{display:block;color:var(--g500);font-size:12px}
+
+  /* ===== 종합 의견 / 통계 ===== */
+  .notes textarea{width:100%;min-height:100px;border:1.5px solid var(--g200);border-radius:8px;padding:12px;font-size:14px;resize:vertical;background:var(--g50)}
+  .notes textarea:focus{outline:none;border-color:var(--primary);background:#fff}
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px;padding:0 16px 16px}
+  .st-box{background:var(--g50);border-radius:10px;padding:13px;text-align:center}
+  .st-n{font-size:25px;font-weight:800}
+  .st-n.ok-n{color:var(--ok)}.st-n.ng-n{color:var(--ng)}.st-n.na-n{color:var(--na)}
+  .st-l{font-size:11px;color:var(--g500);margin-top:2px}
+
+  /* ===== 하단 버튼 ===== */
+  .acts{display:flex;gap:9px;justify-content:center;margin-top:16px;flex-wrap:wrap}
+  .btn{min-height:46px;padding:11px 20px;border-radius:10px;border:none;font-size:14px;font-weight:700;cursor:pointer;transition:.2s;display:inline-flex;align-items:center;gap:6px}
+  .btn-p{background:var(--primary);color:#fff}
+  .btn-o{background:#fff;color:var(--primary);border:2px solid var(--primary)}
+  .btn-g{background:#fff;color:var(--g500);border:1.5px solid var(--g300)}
+  .copy{text-align:center;font-size:11px;color:var(--g400);margin-top:22px;padding-bottom:14px}
+
+  /* ===== 자동저장 토스트 ===== */
+  .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(12px);background:rgba(15,36,64,.92);color:#fff;font-size:12px;font-weight:600;padding:9px 18px;border-radius:18px;opacity:0;pointer-events:none;transition:.3s;z-index:200;white-space:nowrap}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+  /* ===== 인쇄 ===== */
+  @media print{
+    body{background:#fff}
+    .hdr,.room{position:static}
+    .hdr{box-shadow:none}
+    .qnav,.acts,.toolrow,.toast,.ph-add,.ph-del,.pv{display:none!important}
+    .ph-thumb{width:110px;height:110px;cursor:default}
+    .room.coll .room-b{display:block!important}
+    .arr{display:none!important}
+    .room,.card{box-shadow:none;border:1px solid #ccc;break-inside:avoid}
+    .dfp.show{display:block!important}
+  }
+
+  /* ===== 모바일 ===== */
+  @media(max-width:600px){
+    .brand h1{font-size:15px}
+    .info-grid{grid-template-columns:1fr 1fr;gap:9px;padding:13px 14px}
+    .tgt-row{padding:11px 13px;gap:8px}
+    .tgt-name{flex-basis:100%;min-width:0}
+    .tgt-btns{width:100%}
+    .tb{flex:1;min-height:44px;font-size:14px}
+    .dfp{padding:4px 13px 13px}
+    .zone-h{padding:8px 13px}
+    .st-n{font-size:21px}
+    .acts .btn{flex:1 1 44%;justify-content:center}
+  }
+  @media(prefers-reduced-motion:reduce){
+    *{transition:none!important}
+    html{scroll-behavior:auto}
+  }
+</style>
+</head>
+<body>
+
+<div class="hdr">
+ <div class="hdr-in">
+  <div class="brand">
+   <div class="brand-mark">R</div>
+   <div>
+    <h1>래미안 트리니원 59타입 입주자 사전 점검표</h1>
+    <div class="brand-sub">RAEMIAN TRINIONE · 59㎡ Pre-move-in Inspection</div>
+   </div>
+  </div>
+  <div class="prog-wrap">
+   <div class="prog-bg"><div class="prog-fill" id="pBar"></div></div>
+   <div class="prog-txt" id="pTxt">0 / 0 (0%)</div>
+  </div>
+ </div>
+</div>
+
+<div class="qnav"><div class="qnav-in" id="qNav"></div></div>
+
+<div class="ct">
+
+ <div class="card">
+  <div class="card-hdr">📋 점검 기본 정보</div>
+  <div class="info-grid">
+   <div class="fld"><label>점검일자</label><input type="date" id="inspDate" data-info="date"></div>
+   <div class="fld"><label>동·호수</label><input type="text" placeholder="예: 101동 1501호" data-info="unit"></div>
+   <div class="fld"><label>점검자 성명</label><input type="text" placeholder="입주자 성명" data-info="name"></div>
+   <div class="fld"><label>연락처</label><input type="tel" placeholder="010-0000-0000" data-info="tel"></div>
+  </div>
+ </div>
+
+ <div class="card">
+  <div class="lgd">
+   <div class="lgd-i"><div class="lgd-dot" style="background:var(--ok)"></div>양호(OK)</div>
+   <div class="lgd-i"><div class="lgd-dot" style="background:var(--ng)"></div>하자(NG)</div>
+   <div class="lgd-i"><div class="lgd-dot" style="background:var(--na)"></div>해당없음(N/A)</div>
+   <div class="lgd-i"><span style="color:var(--ng);font-weight:700">★</span> 중점 점검</div>
+   <div class="lgd-i"><span class="fbadge h">⚠ 빈발</span> 하자빈발 유형</div>
+   <div class="lgd-i" style="font-size:11px;color:var(--g500)">NG 선택 시 하자유형·사진·메모 입력창이 열리며, 입력 내용은 이 기기에 자동 저장됩니다.</div>
+  </div>
+ </div>
+
+ <div class="toolrow"><button class="mini-btn" id="togAllBtn">전체 접기</button></div>
+
+ <div id="cArea"></div>
+
+ <div class="card">
+  <div class="card-hdr">🚩 하자(NG) 요약 <span id="ngCount" style="font-weight:600;color:var(--ng);font-size:13px"></span></div>
+  <div id="ngSum"><div class="ngsum-empty">NG로 표시한 항목이 여기에 자동으로 정리됩니다.</div></div>
+ </div>
+
+ <div class="card notes">
+  <div class="card-hdr">📝 종합 의견 및 특이사항</div>
+  <div style="padding:14px 16px 0">
+   <textarea id="memoAll" placeholder="추가 하자사항, 시공사 전달사항, 보수 요청 내용 등을 자유롭게 기록해 주세요."></textarea>
+  </div>
+  <div class="stats">
+   <div class="st-box"><div class="st-n ok-n" id="sOk">0</div><div class="st-l">양호 (OK)</div></div>
+   <div class="st-box"><div class="st-n ng-n" id="sNg">0</div><div class="st-l">하자 (NG)</div></div>
+   <div class="st-box"><div class="st-n na-n" id="sNa">0</div><div class="st-l">해당없음</div></div>
+  </div>
+ </div>
+
+ <div class="acts">
+  <button class="btn btn-p" id="copyBtn">📄 하자 목록 복사</button>
+  <button class="btn btn-o" id="printBtn">🖨️ 인쇄하기</button>
+  <button class="btn btn-g" id="resetBtn">🔄 초기화</button>
+ </div>
+ <div class="copy">© 2026 래미안 트리니원 입주자 사전 점검표 · 실제 하자 접수는 입주지원센터를 통해 진행하시기 바랍니다.</div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<input type="file" id="phInput" accept="image/*" capture="environment" multiple style="display:none">
+
+<div class="pv" id="pv">
+ <img id="pvImg" alt="하자 사진">
+ <div class="pv-cap" id="pvCap"></div>
+ <div class="pv-acts">
+  <button class="pv-btn danger" id="pvDel">🗑 삭제</button>
+  <button class="pv-btn" id="pvClose">닫기</button>
+ </div>
+</div>
+
+<script>
+const D=[
+{name:"현관 / 전실",icon:"🚪",zones:[
+ {zone:"천장",targets:[
+  {nm:"전등/센서류",star:1,freq:[],defs:["부착상태불량","파손","작동불량","미시공"]},
+  {nm:"도장",star:0,freq:[{t:"바탕면불량",c:"h"},{t:"흠집",c:"m"}],defs:["오염","시공불량","이색","바탕면불량","균열","미시공"]},
+  {nm:"스프링클러",star:0,freq:[],defs:["시공불량","틈새발생","미시공"]},
+ ]},
+ {zone:"벽체",targets:[
+  {nm:"도배",star:1,freq:[{t:"들뜸",c:"h"},{t:"흠집",c:"h"},{t:"이음불량",c:"m"}],defs:["오염","곰팡이","시공불량","들뜸","태움불량","흠집","찢김","바탕면불량","미시공"]},
+  {nm:"현관방화문/문틀",star:1,freq:[],defs:["오염","흠집","파손","개폐불량","유격","도장불량","미시공"]},
+  {nm:"스위치/콘센트",star:1,freq:[],defs:["파손","작동불량","고정불량","오염","미시공"]},
+  {nm:"월패드/비디오폰",star:1,freq:[],defs:["시공불량","작동불량","파손","오염"]},
+  {nm:"몰딩",star:0,freq:[],defs:["오염","시공불량","틈새발생","파손","흠집","미시공"]},
+  {nm:"코킹",star:0,freq:[{t:"틈새발생",c:"h"},{t:"코킹불량",c:"m"}],defs:["코킹불량","들뜸","오염","틈새발생","미시공"]},
+  {nm:"일반가구(신발장 등)",star:0,freq:[],defs:["파손","오염","흠집","개폐불량","틈새발생","미시공"]},
+  {nm:"팬트리(현관 수납)",star:0,freq:[],defs:["파손","오염","흠집","개폐불량","틈새발생","선반처짐","미시공"]},
+ ]},
+ {zone:"바닥",targets:[
+  {nm:"타일",star:1,freq:[{t:"줄눈불량",c:"h"},{t:"구배불량",c:"m"},{t:"단차",c:"m"}],defs:["시공불량","줄눈불량","파손","흠집","오염","틈새발생","구배불량","미시공"]},
+  {nm:"걸레받이",star:0,freq:[],defs:["시공불량","수직/수평불량","들뜸","오염","흠집","파손","틈새발생","미시공"]},
+  {nm:"디딤석",star:0,freq:[],defs:["시공불량","파손","흠집","오염","틈새발생","미시공"]},
+ ]}
+]},
+{name:"거실",icon:"🛋️",zones:[
+ {zone:"천장",targets:[
+  {nm:"전등/센서류",star:1,freq:[],defs:["부착상태불량","파손","작동불량","미시공"]},
+  {nm:"도장",star:0,freq:[{t:"바탕면불량",c:"h"},{t:"흠집",c:"m"}],defs:["오염","시공불량","이색","바탕면불량","균열","미시공"]},
+  {nm:"몰딩",star:0,freq:[],defs:["오염","시공불량","틈새발생","파손","흠집","미시공"]},
+  {nm:"스프링클러",star:0,freq:[],defs:["시공불량","틈새발생","미시공"]},
+ ]},
+ {zone:"벽체",targets:[
+  {nm:"도배",star:1,freq:[{t:"들뜸",c:"h"},{t:"흠집",c:"h"},{t:"이음불량",c:"m"}],defs:["오염","곰팡이","시공불량","들뜸","태움불량","흠집","찢김","바탕면불량","미시공"]},
+  {nm:"PVC창호",star:1,freq:[{t:"흠집",c:"h"},{t:"개폐불량",c:"h"},{t:"미시공",c:"m"}],defs:["시공불량","틈새발생","개폐불량","잠금불량","오염","흠집","파손","코킹불량","미시공"]},
+  {nm:"유리",star:0,freq:[{t:"코킹불량",c:"h"},{t:"미시공",c:"m"}],defs:["흠집","파손","코킹불량","고정불량","결로","이물질","미시공"]},
+  {nm:"스위치/콘센트",star:1,freq:[],defs:["파손","작동불량","고정불량","오염","미시공"]},
+  {nm:"코킹",star:0,freq:[{t:"틈새발생",c:"h"},{t:"코킹불량",c:"m"}],defs:["코킹불량","들뜸","오염","틈새발생","미시공"]},
+ ]},
+ {zone:"바닥",targets:[
+  {nm:"강마루",star:1,freq:[{t:"들뜸",c:"h"},{t:"코킹불량",c:"h"},{t:"흠집",c:"m"}],defs:["시공불량","평활도불량","들뜸","오염","흠집","파손","틈새발생","미시공"]},
+  {nm:"걸레받이(석재)",star:0,freq:[],defs:["시공불량","파손","흠집","오염","틈새발생","미시공"]},
+ ]}
+]},
+{name:"주방",icon:"🍳",zones:[
+ {zone:"천장",targets:[
+  {nm:"전등/센서류",star:0,freq:[],defs:["부착상태불량","파손","작동불량","미시공"]},
+  {nm:"도장",star:0,freq:[{t:"바탕면불량",c:"h"}],defs:["오염","시공불량","이색","바탕면불량","균열","미시공"]},
+ ]},
+ {zone:"벽체",targets:[
+  {nm:"도배",star:0,freq:[{t:"들뜸",c:"h"},{t:"흠집",c:"h"}],defs:["오염","시공불량","들뜸","흠집","찢김","바탕면불량","미시공"]},
+  {nm:"타일(벽)",star:0,freq:[{t:"줄눈불량",c:"h"}],defs:["시공불량","줄눈불량","파손","흠집","오염","미시공"]},
+  {nm:"주방가구(상·하부장)",star:1,freq:[{t:"흠집",c:"h"},{t:"수직수평불량",c:"h"},{t:"틈새발생",c:"m"}],defs:["파손","오염","흠집","개폐불량","틈새발생","미시공"]},
+  {nm:"주방상판(인조대리석)",star:1,freq:[],defs:["시공불량","이음불량","틈새발생","파손","오염","흠집","미시공"]},
+  {nm:"수전/싱크볼",star:1,freq:[],defs:["시공불량","파손","누수","흠집","미시공"]},
+  {nm:"코킹",star:0,freq:[{t:"틈새발생",c:"h"},{t:"코킹불량",c:"m"}],defs:["코킹불량","들뜸","오염","틈새발생","미시공"]},
+  {nm:"스위치/콘센트",star:0,freq:[],defs:["파손","작동불량","고정불량","오염","미시공"]},
+ ]},
+ {zone:"바닥",targets:[
+  {nm:"강마루",star:0,freq:[{t:"들뜸",c:"h"},{t:"코킹불량",c:"h"}],defs:["시공불량","들뜸","오염","흠집","틈새발생","미시공"]},
+  {nm:"걸레받이",star:0,freq:[],defs:["시공불량","들뜸","흠집","틈새발생","미시공"]},
+ ]},
+ {zone:"설비",targets:[
+  {nm:"조리기기류(렌지/후드 등)",star:1,freq:[],defs:["시공불량","파손","오염","흠집","작동불량","미시공"]},
+  {nm:"가스배관",star:1,freq:[],defs:["고정불량","도장불량","시공불량","미시공"]},
+  {nm:"자동식소화기",star:0,freq:[],defs:["설치상태불량","파손"]},
+ ]}
+]},
+{name:"침실 1 (안방)",icon:"🛏️",zones:[
+ {zone:"천장",targets:[
+  {nm:"전등/센서류",star:0,freq:[],defs:["부착상태불량","파손","작동불량","미시공"]},
+  {nm:"도장",star:0,freq:[{t:"바탕면불량",c:"h"}],defs:["오염","시공불량","바탕면불량","균열","미시공"]},
+  {nm:"몰딩",star:0,freq:[],defs:["오염","시공불량","틈새발생","흠집","미시공"]},
+ ]},
+ {zone:"벽체",targets:[
+  {nm:"도배",star:1,freq:[{t:"들뜸",c:"h"},{t:"흠집",c:"h"},{t:"이음불량",c:"m"}],defs:["오염","곰팡이","시공불량","들뜸","태움불량","흠집","찢김","바탕면불량","미시공"]},
+  {nm:"PVC창호",star:1,freq:[{t:"흠집",c:"h"},{t:"개폐불량",c:"h"}],defs:["시공불량","틈새발생","개폐불량","잠금불량","오염","흠집","파손","코킹불량","미시공"]},
+  {nm:"목창호(방문)",star:0,freq:[{t:"흠집",c:"h"},{t:"틈새발생",c:"m"}],defs:["시공불량","오염","흠집","파손","들뜸","개폐불량","틈새발생","미시공"]},
+  {nm:"스위치/콘센트",star:0,freq:[],defs:["파손","작동불량","고정불량","오염","미시공"]},
+  {nm:"코킹",star:0,freq:[{t:"틈새발생",c:"h"}],defs:["코킹불량","들뜸","틈새발생","미시공"]},
+ ]},
+ {zone:"바닥",targets:[
+  {nm:"강마루",star:1,freq:[{t:"들뜸",c:"h"},{t:"코킹불량",c:"h"},{t:"흠집",c:"m"}],defs:["시공불량","평활도불량","들뜸","오염","흠집","파손","틈새발생","미시공"]},
+  {nm:"걸레받이",star:0,freq:[],defs:["시공불량","들뜸","흠집","틈새발생","미시공"]},
+ ]},
+ {zone:"수납",targets:[
+  {nm:"시스템가구(드레스룸/붙박이장)",star:1,freq:[],defs:["시공불량","고정불량","개폐불량","흠집","파손","오염","미시공"]},
+  {nm:"슬라이딩도어",star:0,freq:[],defs:["시공불량","개폐불량","댐퍼불량","틈새발생","흠집","오염","파손","미시공"]},
+ ]}
+]},
+{name:"침실 2",icon:"🛌",zones:[
+ {zone:"천장",targets:[
+  {nm:"전등/센서류",star:0,freq:[],defs:["부착상태불량","파손","작동불량","미시공"]},
+  {nm:"도장",star:0,freq:[],defs:["오염","시공불량","바탕면불량","균열","미시공"]},
+ ]},
+ {zone:"벽체",targets:[
+  {nm:"도배",star:1,freq:[{t:"들뜸",c:"h"},{t:"흠집",c:"h"}],defs:["오염","시공불량","들뜸","흠집","찢김","바탕면불량","미시공"]},
+  {nm:"PVC창호",star:1,freq:[{t:"흠집",c:"h"},{t:"개폐불량",c:"h"}],defs:["시공불량","틈새발생","개폐불량","잠금불량","오염","흠집","파손","코킹불량","미시공"]},
+  {nm:"목창호(방문)",star:0,freq:[{t:"흠집",c:"h"}],defs:["시공불량","오염","흠집","파손","개폐불량","틈새발생","미시공"]},
+  {nm:"스위치/콘센트",star:0,freq:[],defs:["파손","작동불량","고정불량","오염","미시공"]},
+  {nm:"코킹",star:0,freq:[],defs:["코킹불량","틈새발생","미시공"]},
+ ]},
+ {zone:"바닥",targets:[
+  {nm:"강마루",star:1,freq:[{t:"들뜸",c:"h"},{t:"코킹불량",c:"h"}],defs:["시공불량","들뜸","오염","흠집","틈새발생","미시공"]},
+  {nm:"걸레받이",star:0,freq:[],defs:["시공불량","들뜸","흠집","틈새발생","미시공"]},
+ ]},
+ {zone:"수납",targets:[
+  {nm:"일반가구(붙박이장)",star:0,freq:[],defs:["파손","오염","흠집","개폐불량","틈새발생","미시공"]},
+ ]}
+]},
+{name:"침실 3",icon:"🧸",zones:[
+ {zone:"천장",targets:[
+  {nm:"전등/센서류",star:0,freq:[],defs:["부착상태불량","파손","작동불량","미시공"]},
+  {nm:"도장",star:0,freq:[],defs:["오염","시공불량","바탕면불량","균열","미시공"]},
+ ]},
+ {zone:"벽체",targets:[
+  {nm:"도배",star:1,freq:[{t:"들뜸",c:"h"},{t:"흠집",c:"h"}],defs:["오염","시공불량","들뜸","흠집","찢김","바탕면불량","미시공"]},
+  {nm:"PVC창호",star:1,freq:[{t:"흠집",c:"h"},{t:"개폐불량",c:"h"}],defs:["시공불량","틈새발생","개폐불량","잠금불량","오염","흠집","파손","코킹불량","미시공"]},
+  {nm:"목창호(방문)",star:0,freq:[{t:"흠집",c:"h"}],defs:["시공불량","오염","흠집","파손","개폐불량","틈새발생","미시공"]},
+  {nm:"스위치/콘센트",star:0,freq:[],defs:["파손","작동불량","고정불량","오염","미시공"]},
+  {nm:"코킹",star:0,freq:[],defs:["코킹불량","틈새발생","미시공"]},
+ ]},
+ {zone:"바닥",targets:[
+  {nm:"강마루",star:1,freq:[{t:"들뜸",c:"h"},{t:"코킹불량",c:"h"}],defs:["시공불량","들뜸","오염","흠집","틈새발생","미시공"]},
+  {nm:"걸레받이",star:0,freq:[],defs:["시공불량","들뜸","흠집","틈새발생","미시공"]},
+ ]},
+ {zone:"수납",targets:[
+  {nm:"일반가구(붙박이장, 해당 시)",star:0,freq:[],defs:["파손","오염","흠집","개폐불량","틈새발생","미시공"]},
+ ]}
+]},
+{name:"공용 욕실",icon:"🚿",zones:[
+ {zone:"천장",targets:[
+  {nm:"전등/센서류",star:0,freq:[],defs:["부착상태불량","파손","작동불량","미시공"]},
+  {nm:"천장재",star:0,freq:[],defs:["시공불량","오염","흠집","파손","미시공"]},
+  {nm:"환기구/팬",star:1,freq:[],defs:["시공불량","작동불량","소음","파손","오염","미시공"]},
+ ]},
+ {zone:"벽체",targets:[
+  {nm:"타일(벽)",star:1,freq:[{t:"줄눈불량",c:"h"},{t:"구배불량",c:"m"},{t:"들뜸",c:"m"}],defs:["시공불량","줄눈불량","파손","흠집","오염","틈새발생","미시공"]},
+  {nm:"코킹",star:1,freq:[{t:"틈새발생",c:"h"},{t:"코킹불량",c:"h"}],defs:["코킹불량","들뜸","오염","틈새발생","미시공"]},
+  {nm:"수건/휴지걸이",star:0,freq:[],defs:["시공불량","고정불량","오염","파손","미시공"]},
+  {nm:"거울",star:0,freq:[],defs:["시공불량","파손","오염","미시공"]},
+  {nm:"욕실가구",star:0,freq:[],defs:["파손","오염","흠집","개폐불량","미시공"]},
+ ]},
+ {zone:"바닥",targets:[
+  {nm:"타일(바닥)",star:1,freq:[{t:"줄눈불량",c:"h"},{t:"구배불량",c:"h"}],defs:["시공불량","줄눈불량","파손","흠집","오염","구배불량","미시공"]},
+  {nm:"드레인(배수구)",star:1,freq:[],defs:["물고임","오염","파손","미시공"]},
+ ]},
+ {zone:"위생도기/수전",targets:[
+  {nm:"양변기",star:1,freq:[],defs:["시공불량","오염","파손","작동불량","미시공"]},
+  {nm:"세면대",star:0,freq:[],defs:["시공불량","오염","파손","미시공"]},
+  {nm:"수전(세면·샤워)",star:1,freq:[],defs:["시공불량","고정불량","파손","잠금불량","미시공","누수"]},
+  {nm:"욕조",star:0,freq:[],defs:["시공불량","코킹불량","오염","흠집","파손","미시공"]},
+  {nm:"샤워부스(해당 시)",star:0,freq:[],defs:["시공불량","파손","오염","개폐불량","미시공"]},
+ ]},
+ {zone:"도어",targets:[
+  {nm:"터닝도어(욕실문)",star:0,freq:[],defs:["시공불량","틈새발생","개폐불량","잠금불량","오염","흠집","파손","코킹불량","미시공"]},
+ ]}
+]},
+{name:"안방 욕실",icon:"🛁",zones:[
+ {zone:"천장",targets:[
+  {nm:"전등/센서류",star:0,freq:[],defs:["부착상태불량","파손","작동불량","미시공"]},
+  {nm:"천장재",star:0,freq:[],defs:["시공불량","오염","흠집","파손","미시공"]},
+  {nm:"환기구/팬",star:1,freq:[],defs:["시공불량","작동불량","소음","파손","오염","미시공"]},
+ ]},
+ {zone:"벽체",targets:[
+  {nm:"타일(벽)",star:1,freq:[{t:"줄눈불량",c:"h"},{t:"구배불량",c:"m"},{t:"들뜸",c:"m"}],defs:["시공불량","줄눈불량","파손","흠집","오염","틈새발생","미시공"]},
+  {nm:"코킹",star:1,freq:[{t:"틈새발생",c:"h"},{t:"코킹불량",c:"h"}],defs:["코킹불량","들뜸","오염","틈새발생","미시공"]},
+  {nm:"수건/휴지걸이",star:0,freq:[],defs:["시공불량","고정불량","오염","파손","미시공"]},
+  {nm:"거울",star:0,freq:[],defs:["시공불량","파손","오염","미시공"]},
+  {nm:"욕실가구",star:0,freq:[],defs:["파손","오염","흠집","개폐불량","미시공"]},
+ ]},
+ {zone:"바닥",targets:[
+  {nm:"타일(바닥)",star:1,freq:[{t:"줄눈불량",c:"h"},{t:"구배불량",c:"h"}],defs:["시공불량","줄눈불량","파손","흠집","오염","구배불량","미시공"]},
+  {nm:"드레인(배수구)",star:1,freq:[],defs:["물고임","오염","파손","미시공"]},
+ ]},
+ {zone:"위생도기/수전",targets:[
+  {nm:"양변기",star:1,freq:[],defs:["시공불량","오염","파손","작동불량","미시공"]},
+  {nm:"세면대",star:0,freq:[],defs:["시공불량","오염","파손","미시공"]},
+  {nm:"수전(세면·샤워)",star:1,freq:[],defs:["시공불량","고정불량","파손","잠금불량","미시공","누수"]},
+  {nm:"샤워부스(해당 시)",star:0,freq:[],defs:["시공불량","파손","오염","개폐불량","미시공"]},
+ ]},
+ {zone:"도어",targets:[
+  {nm:"터닝도어(욕실문)",star:0,freq:[],defs:["시공불량","틈새발생","개폐불량","잠금불량","오염","흠집","파손","코킹불량","미시공"]},
+ ]}
+]},
+{name:"발코니",icon:"🌿",zones:[
+ {zone:"천장",targets:[
+  {nm:"전등",star:0,freq:[],defs:["부착상태불량","파손","작동불량","미시공"]},
+  {nm:"도장",star:0,freq:[],defs:["오염","시공불량","바탕면불량","미시공"]},
+ ]},
+ {zone:"벽체",targets:[
+  {nm:"도배/도장",star:0,freq:[],defs:["오염","시공불량","들뜸","흠집","바탕면불량","미시공"]},
+  {nm:"PVC창호",star:1,freq:[{t:"흠집",c:"h"},{t:"개폐불량",c:"h"},{t:"미시공",c:"m"}],defs:["시공불량","틈새발생","개폐불량","잠금불량","오염","흠집","파손","코킹불량","미시공"]},
+  {nm:"유리",star:0,freq:[{t:"코킹불량",c:"h"}],defs:["흠집","파손","코킹불량","고정불량","미시공"]},
+  {nm:"스위치/콘센트",star:0,freq:[],defs:["파손","작동불량","고정불량","미시공"]},
+  {nm:"루버창(해당 시)",star:0,freq:[],defs:["오염","파손","개폐불량","미시공"]},
+ ]},
+ {zone:"바닥",targets:[
+  {nm:"타일",star:0,freq:[{t:"줄눈불량",c:"h"}],defs:["시공불량","줄눈불량","파손","흠집","구배불량","미시공"]},
+  {nm:"드레인(배수구)",star:1,freq:[],defs:["물고임","오염","파손","미시공"]},
+ ]},
+ {zone:"설비",targets:[
+  {nm:"에어컨 배관·관통부 마감",star:1,freq:[],defs:["시공불량","코킹불량","틈새발생","미시공"]},
+  {nm:"가스배관",star:0,freq:[],defs:["고정불량","도장불량","시공불량","미시공"]},
+  {nm:"난간대",star:1,freq:[],defs:["고정불량","파손","시공불량","미시공"]},
+ ]}
+]},
+{name:"다용도실",icon:"🧺",zones:[
+ {zone:"천장/벽체",targets:[
+  {nm:"전등",star:0,freq:[],defs:["부착상태불량","파손","작동불량","미시공"]},
+  {nm:"도배/도장",star:0,freq:[],defs:["오염","시공불량","들뜸","흠집","바탕면불량","미시공"]},
+  {nm:"환기구/팬",star:0,freq:[],defs:["시공불량","작동불량","소음","파손","미시공"]},
+ ]},
+ {zone:"바닥",targets:[
+  {nm:"타일",star:0,freq:[{t:"줄눈불량",c:"h"}],defs:["시공불량","줄눈불량","파손","구배불량","미시공"]},
+  {nm:"드레인(배수구)",star:1,freq:[],defs:["물고임","오염","파손","미시공"]},
+ ]},
+ {zone:"설비",targets:[
+  {nm:"수전(세탁기 급수)",star:1,freq:[],defs:["시공불량","고정불량","파손","누수","미시공"]},
+  {nm:"보일러",star:1,freq:[],defs:["시공불량","작동불량","소음","누수","미시공"]},
+  {nm:"가스밸브",star:0,freq:[],defs:["고정불량","작동불량","미시공"]},
+  {nm:"빨래건조대",star:0,freq:[],defs:["파손","미시공"]},
+ ]}
+]},
+{name:"공용 설비·안전",icon:"⚙️",zones:[
+ {zone:"전기/통신",targets:[
+  {nm:"분전반(차단기)",star:1,freq:[],defs:["부착상태불량","작동불량","미시공"]},
+  {nm:"월패드(홈네트워크)",star:1,freq:[],defs:["시공불량","작동불량","파손","오염"]},
+  {nm:"인터넷/전화 단자",star:0,freq:[],defs:["시공불량","작동불량","미시공"]},
+ ]},
+ {zone:"소방/안전",targets:[
+  {nm:"화재감지기/경보기",star:1,freq:[],defs:["시공불량","작동불량","미시공"]},
+  {nm:"스프링클러",star:0,freq:[],defs:["시공불량","틈새발생","미시공"]},
+  {nm:"하향식 피난사다리(해당 시)",star:0,freq:[],defs:["코킹불량","흠집","열림","미시공"]},
+ ]},
+ {zone:"구조",targets:[
+  {nm:"콘크리트(벽체·천장)",star:1,freq:[{t:"면처리불량",c:"h"},{t:"균열",c:"m"}],defs:["면처리불량","균열","고정불량","수직/수평불량","평활도불량","파손"]},
+  {nm:"누수/결로 흔적",star:1,freq:[],defs:["누수","결로","물자국"]},
+ ]}
+]}
+];
+
+/* ===== 상태 ===== */
+const KEY='trinione59_inspect_v1';
+let tot=0;
+const sMap={};      // id -> 'ok'|'ng'|'na'
+const tInfo={};     // id -> {room, zone, nm, defs}
+let saveTimer=null, toastTimer=null;
+
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+
+/* ===== 렌더링 ===== */
+function render(){
+  const area=document.getElementById('cArea');
+  const nav=document.getElementById('qNav');
+  let h='', nh='', uid=0;
+  D.forEach((rm,ri)=>{
+    let rc=0; rm.zones.forEach(z=>{rc+=z.targets.length;});
+    nh+=`<button class="qchip" data-nav="${ri}">${rm.icon} ${esc(rm.name)} <span class="qn" id="qn${ri}">0/${rc}</span></button>`;
+    h+=`<div class="room" id="r${ri}">`;
+    h+=`<div class="room-h" data-room="${ri}"><div class="left"><div class="ico">${rm.icon}</div><span class="nm">${esc(rm.name)}</span></div>`;
+    h+=`<div class="right"><span class="ngdot" id="rn${ri}"></span><span class="cnt"><span id="rc${ri}">0</span>/${rc}</span><span class="arr">▼</span></div></div>`;
+    h+=`<div class="room-b">`;
+    rm.zones.forEach(z=>{
+      h+=`<div class="zone"><div class="zone-h">📍 ${esc(z.zone)}</div>`;
+      z.targets.forEach(tg=>{
+        const id='t'+uid;
+        tInfo[id]={room:rm.name,zone:z.zone,nm:tg.nm,defs:tg.defs};
+        h+=`<div class="tgt" id="w_${id}"><div class="tgt-row">`;
+        h+=`<div class="tgt-name">${tg.star?'<span class="star">★</span>':''}${esc(tg.nm)}`;
+        (tg.freq||[]).forEach(f=>{h+=` <span class="fbadge ${f.c}">⚠ ${esc(f.t)}</span>`;});
+        h+=`</div><div class="tgt-btns">`;
+        h+=`<button class="tb ok" data-id="${id}" data-st="ok">OK</button>`;
+        h+=`<button class="tb ng" data-id="${id}" data-st="ng">NG</button>`;
+        h+=`<button class="tb na" data-id="${id}" data-st="na">N/A</button>`;
+        h+=`</div></div>`;
+        h+=`<div class="dfp" id="dfp_${id}"><div class="dfp-tt">하자유형 선택 (복수 선택 가능)</div><div class="df-row">`;
+        tg.defs.forEach((d,di)=>{
+          h+=`<span class="df-chk"><input type="checkbox" id="df_${id}_${di}" data-df="${id}"><label for="df_${id}_${di}">${esc(d)}</label></span>`;
+        });
+        h+=`</div><div class="ph-row" id="ph_${id}"><button class="ph-add" data-ph="${id}"><span class="ic">📷</span>사진</button></div><div class="df-note"><input type="text" id="nt_${id}" data-nt="${id}" placeholder="상세 위치 및 내용 메모 (예: 좌측 상단 30cm 흠집)"></div></div>`;
+        h+=`</div>`;
+        tot++; uid++;
+      });
+      h+=`</div>`;
+    });
+    h+=`</div></div>`;
+  });
+  area.innerHTML=h;
+  nav.innerHTML=nh;
+}
+
+/* ===== 상태 변경 ===== */
+function setState(id,st,silent){
+  const w=document.getElementById('w_'+id);
+  const dfp=document.getElementById('dfp_'+id);
+  if(!w)return;
+  if(sMap[id]===st){ delete sMap[id]; st=null; }
+  else sMap[id]=st;
+  w.querySelectorAll('.tb').forEach(b=>b.classList.toggle('on', b.dataset.st===st));
+  dfp.classList.toggle('show', st==='ng');
+  if(!silent){ upd(); save(); }
+}
+
+function applyState(id,st){
+  const w=document.getElementById('w_'+id);
+  if(!w)return;
+  sMap[id]=st;
+  w.querySelectorAll('.tb').forEach(b=>b.classList.toggle('on', b.dataset.st===st));
+  document.getElementById('dfp_'+id).classList.toggle('show', st==='ng');
+}
+
+/* ===== 갱신 ===== */
+function upd(){
+  const done=Object.keys(sMap).length;
+  const pct=tot?Math.round(done/tot*100):0;
+  document.getElementById('pBar').style.width=pct+'%';
+  document.getElementById('pTxt').textContent=done+' / '+tot+' ('+pct+'%)';
+  let ok=0,ng=0,na=0;
+  Object.values(sMap).forEach(v=>{if(v==='ok')ok++;else if(v==='ng')ng++;else na++;});
+  document.getElementById('sOk').textContent=ok;
+  document.getElementById('sNg').textContent=ng;
+  document.getElementById('sNa').textContent=na;
+
+  let idx=0;
+  D.forEach((rm,ri)=>{
+    let c=0,rngc=0,n=0;
+    rm.zones.forEach(z=>z.targets.forEach(()=>{
+      const st=sMap['t'+idx];
+      if(st){c++; if(st==='ng')rngc++;}
+      idx++; n++;
+    }));
+    const rc=document.getElementById('rc'+ri); if(rc)rc.textContent=c;
+    const rn=document.getElementById('rn'+ri);
+    if(rn){ rn.textContent='NG '+rngc; rn.classList.toggle('show', rngc>0); }
+    const q=document.getElementById('qn'+ri);
+    if(q){
+      q.textContent=c+'/'+n;
+      const chip=q.closest('.qchip');
+      chip.classList.toggle('done', c===n&&n>0);
+      chip.classList.toggle('hasng', rngc>0);
+    }
+  });
+  updNgSum();
+}
+
+function getNgList(){
+  const list=[];
+  Object.keys(sMap).forEach(id=>{
+    if(sMap[id]!=='ng')return;
+    const info=tInfo[id];
+    const defs=[];
+    document.querySelectorAll(`input[data-df="${id}"]`).forEach((c,di)=>{ if(c.checked)defs.push(info.defs[di]); });
+    const memo=(document.getElementById('nt_'+id)||{}).value||'';
+    const phc=(photoMap[id]||[]).length;
+    list.push({room:info.room,zone:info.zone,nm:info.nm,defs,memo,phc,order:parseInt(id.slice(1),10)});
+  });
+  list.sort((a,b)=>a.order-b.order);
+  return list;
+}
+
+function updNgSum(){
+  const box=document.getElementById('ngSum');
+  const cnt=document.getElementById('ngCount');
+  const list=getNgList();
+  cnt.textContent=list.length?('총 '+list.length+'건'):'';
+  if(!list.length){
+    box.innerHTML='<div class="ngsum-empty">NG로 표시한 항목이 여기에 자동으로 정리됩니다.</div>';
+    return;
+  }
+  let h='',cur='';
+  list.forEach(it=>{
+    if(it.room!==cur){cur=it.room;h+=`<div class="ngsum-room">■ ${esc(cur)}</div>`;}
+    h+=`<div class="ngsum-item"><b>${esc(it.zone)} · ${esc(it.nm)}</b>`;
+    if(it.defs.length)h+=` — <span class="dtag">${esc(it.defs.join(', '))}</span>`;
+    if(it.phc)h+=` <span style="color:var(--g500);font-size:12px">📷 ${it.phc}장</span>`;
+    if(it.memo)h+=`<span class="dmemo">메모: ${esc(it.memo)}</span>`;
+    h+=`</div>`;
+  });
+  box.innerHTML=h;
+}
+
+/* ===== 사진 (IndexedDB 저장) ===== */
+const PDB='trinione59_photos', PST='photos';
+let pdb=null, curPhId=null, pvKey=null;
+const photoMap={}; // tid -> [{key,data}]
+
+function idbOpen(){
+  return new Promise((res)=>{
+    if(!window.indexedDB){res(null);return;}
+    const rq=indexedDB.open(PDB,1);
+    rq.onupgradeneeded=()=>{rq.result.createObjectStore(PST,{keyPath:'key'});};
+    rq.onsuccess=()=>res(rq.result);
+    rq.onerror=()=>res(null);
+  });
+}
+function idbPut(rec){
+  return new Promise(res=>{
+    if(!pdb){res(false);return;}
+    const tx=pdb.transaction(PST,'readwrite');
+    tx.objectStore(PST).put(rec);
+    tx.oncomplete=()=>res(true); tx.onerror=()=>res(false);
+  });
+}
+function idbDel(key){
+  return new Promise(res=>{
+    if(!pdb){res(false);return;}
+    const tx=pdb.transaction(PST,'readwrite');
+    tx.objectStore(PST).delete(key);
+    tx.oncomplete=()=>res(true); tx.onerror=()=>res(false);
+  });
+}
+function idbAll(){
+  return new Promise(res=>{
+    if(!pdb){res([]);return;}
+    const rq=pdb.transaction(PST,'readonly').objectStore(PST).getAll();
+    rq.onsuccess=()=>res(rq.result||[]); rq.onerror=()=>res([]);
+  });
+}
+function idbClear(){
+  return new Promise(res=>{
+    if(!pdb){res(false);return;}
+    const tx=pdb.transaction(PST,'readwrite');
+    tx.objectStore(PST).clear();
+    tx.oncomplete=()=>res(true); tx.onerror=()=>res(false);
+  });
+}
+
+function resizeImage(file){
+  return new Promise((res,rej)=>{
+    const fr=new FileReader();
+    fr.onload=()=>{
+      const img=new Image();
+      img.onload=()=>{
+        const MAX=1280;
+        let w=img.width,h=img.height;
+        if(w>MAX||h>MAX){const r=Math.min(MAX/w,MAX/h);w=Math.round(w*r);h=Math.round(h*r);}
+        const cv=document.createElement('canvas');cv.width=w;cv.height=h;
+        cv.getContext('2d').drawImage(img,0,0,w,h);
+        res(cv.toDataURL('image/jpeg',0.72));
+      };
+      img.onerror=rej;
+      img.src=fr.result;
+    };
+    fr.onerror=rej;
+    fr.readAsDataURL(file);
+  });
+}
+
+async function addPhotos(tid,files){
+  const row=document.getElementById('ph_'+tid);
+  const busy=document.createElement('span');
+  busy.className='ph-busy';busy.textContent='사진 처리 중…';
+  row.appendChild(busy);
+  let okCnt=0;
+  for(const f of files){
+    try{
+      const data=await resizeImage(f);
+      const key=tid+'_'+Date.now()+'_'+Math.floor(Math.random()*1e4);
+      const saved=await idbPut({key,tid,data});
+      (photoMap[tid]=photoMap[tid]||[]).push({key,data});
+      okCnt++;
+      if(!saved)toast('이 기기에 저장되지 않을 수 있습니다');
+    }catch(e){}
+  }
+  busy.remove();
+  renderPhotos(tid);
+  updNgSum();
+  if(okCnt)toast('사진 '+okCnt+'장 첨부됨');
+  else toast('사진 처리에 실패했습니다');
+}
+
+function renderPhotos(tid){
+  const row=document.getElementById('ph_'+tid);
+  if(!row)return;
+  const list=photoMap[tid]||[];
+  let h='';
+  list.forEach(p=>{
+    h+=`<span class="ph-thumb" data-pv="${p.key}"><img src="${p.data}" alt=""><button class="ph-del" data-pdel="${p.key}" aria-label="사진 삭제">✕</button></span>`;
+  });
+  h+=`<button class="ph-add" data-ph="${tid}"><span class="ic">📷</span>사진</button>`;
+  row.innerHTML=h;
+}
+
+async function deletePhoto(key,silent){
+  const tid=key.split('_')[0];
+  await idbDel(key);
+  if(photoMap[tid])photoMap[tid]=photoMap[tid].filter(p=>p.key!==key);
+  renderPhotos(tid);
+  updNgSum();
+  if(!silent)toast('사진을 삭제했습니다');
+}
+
+function openViewer(key){
+  const tid=key.split('_')[0];
+  const p=(photoMap[tid]||[]).find(x=>x.key===key);
+  if(!p)return;
+  pvKey=key;
+  document.getElementById('pvImg').src=p.data;
+  const info=tInfo[tid];
+  document.getElementById('pvCap').textContent=info?(info.room+' · '+info.zone+' · '+info.nm):'';
+  document.getElementById('pv').classList.add('show');
+}
+function closeViewer(){
+  document.getElementById('pv').classList.remove('show');
+  document.getElementById('pvImg').src='';
+  pvKey=null;
+}
+
+/* ===== 자동저장 ===== */
+function save(){
+  clearTimeout(saveTimer);
+  saveTimer=setTimeout(()=>{
+    try{
+      const dfs={},nts={},info={};
+      document.querySelectorAll('input[data-df]').forEach(c=>{ if(c.checked)dfs[c.id]=1; });
+      document.querySelectorAll('input[data-nt]').forEach(i=>{ if(i.value)nts[i.id]=i.value; });
+      document.querySelectorAll('input[data-info]').forEach(i=>{ info[i.dataset.info]=i.value; });
+      localStorage.setItem(KEY, JSON.stringify({s:sMap,d:dfs,n:nts,i:info,m:document.getElementById('memoAll').value}));
+      toast('자동 저장됨');
+    }catch(e){}
+  },400);
+}
+
+function load(){
+  try{
+    const raw=localStorage.getItem(KEY);
+    if(!raw)return false;
+    const o=JSON.parse(raw);
+    Object.keys(o.s||{}).forEach(id=>applyState(id,o.s[id]));
+    Object.keys(o.d||{}).forEach(cid=>{const c=document.getElementById(cid);if(c)c.checked=true;});
+    Object.keys(o.n||{}).forEach(nid=>{const i=document.getElementById(nid);if(i)i.value=o.n[nid];});
+    document.querySelectorAll('input[data-info]').forEach(i=>{ if(o.i&&o.i[i.dataset.info]!=null)i.value=o.i[i.dataset.info]; });
+    if(o.m)document.getElementById('memoAll').value=o.m;
+    return true;
+  }catch(e){return false;}
+}
+
+function toast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>t.classList.remove('show'),1300);
+}
+
+/* ===== 하자 목록 복사 ===== */
+function buildSummaryText(){
+  const gv=k=>{const el=document.querySelector(`input[data-info="${k}"]`);return el?el.value.trim():'';};
+  const list=getNgList();
+  const lines=[];
+  lines.push('[래미안 트리니원 59타입 사전점검 결과]');
+  lines.push('점검일자: '+(gv('date')||'-')+' / 동·호수: '+(gv('unit')||'-')+' / 점검자: '+(gv('name')||'-'));
+  lines.push('점검 진행: '+Object.keys(sMap).length+'/'+tot+'건 · 하자(NG) '+list.length+'건');
+  lines.push('');
+  if(!list.length){ lines.push('※ 등록된 하자(NG) 항목 없음'); }
+  else{
+    let cur='';
+    list.forEach(it=>{
+      if(it.room!==cur){cur=it.room;lines.push('■ '+cur);}
+      let l=' - '+it.zone+' · '+it.nm;
+      if(it.defs.length)l+=': '+it.defs.join(', ');
+      if(it.memo)l+=' / '+it.memo;
+      if(it.phc)l+=' (사진 '+it.phc+'장)';
+      lines.push(l);
+    });
+  }
+  const memo=document.getElementById('memoAll').value.trim();
+  if(memo){lines.push('');lines.push('[종합 의견] '+memo);}
+  return lines.join('\n');
+}
+
+function copySummary(){
+  const txt=buildSummaryText();
+  const done=()=>toast('하자 목록이 복사되었습니다');
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(done).catch(()=>fallbackCopy(txt,done));
+  }else fallbackCopy(txt,done);
+}
+function fallbackCopy(txt,done){
+  const ta=document.createElement('textarea');
+  ta.value=txt;ta.style.position='fixed';ta.style.opacity='0';
+  document.body.appendChild(ta);ta.select();
+  try{document.execCommand('copy');done();}catch(e){toast('복사에 실패했습니다');}
+  document.body.removeChild(ta);
+}
+
+/* ===== 초기화 ===== */
+function resetAll(){
+  if(!confirm('모든 점검 결과를 초기화하시겠습니까?\n(저장된 내용과 첨부 사진도 함께 삭제됩니다)'))return;
+  Object.keys(sMap).forEach(k=>delete sMap[k]);
+  Object.keys(photoMap).forEach(k=>delete photoMap[k]);
+  idbClear();
+  document.querySelectorAll('.ph-row').forEach(r=>{
+    const tid=r.id.slice(3);
+    r.innerHTML=`<button class="ph-add" data-ph="${tid}"><span class="ic">📷</span>사진</button>`;
+  });
+  document.querySelectorAll('.tb').forEach(b=>b.classList.remove('on'));
+  document.querySelectorAll('.dfp').forEach(p=>p.classList.remove('show'));
+  document.querySelectorAll('input[data-df]').forEach(c=>c.checked=false);
+  document.querySelectorAll('input[data-nt]').forEach(i=>i.value='');
+  document.getElementById('memoAll').value='';
+  try{localStorage.removeItem(KEY);}catch(e){}
+  upd();
+  toast('초기화되었습니다');
+}
+
+/* ===== 전체 접기/펼치기 ===== */
+let allColl=false;
+function togAll(){
+  allColl=!allColl;
+  document.querySelectorAll('.room').forEach(r=>r.classList.toggle('coll',allColl));
+  document.getElementById('togAllBtn').textContent=allColl?'전체 펼치기':'전체 접기';
+}
+
+/* ===== 이벤트 ===== */
+document.addEventListener('DOMContentLoaded',()=>{
+  render();
+
+  document.getElementById('cArea').addEventListener('click',e=>{
+    const pdel=e.target.closest('.ph-del');
+    if(pdel){ e.stopPropagation(); deletePhoto(pdel.dataset.pdel); return; }
+    const pthumb=e.target.closest('.ph-thumb');
+    if(pthumb){ openViewer(pthumb.dataset.pv); return; }
+    const padd=e.target.closest('.ph-add');
+    if(padd){ curPhId=padd.dataset.ph; document.getElementById('phInput').click(); return; }
+    const tb=e.target.closest('.tb');
+    if(tb){ setState(tb.dataset.id, tb.dataset.st); return; }
+    const rh=e.target.closest('.room-h');
+    if(rh){ document.getElementById('r'+rh.dataset.room).classList.toggle('coll'); }
+  });
+  document.getElementById('phInput').addEventListener('change',e=>{
+    const files=Array.from(e.target.files||[]);
+    if(files.length&&curPhId)addPhotos(curPhId,files);
+    e.target.value='';
+  });
+  document.getElementById('pvClose').addEventListener('click',closeViewer);
+  document.getElementById('pv').addEventListener('click',e=>{ if(e.target.id==='pv')closeViewer(); });
+  document.getElementById('pvDel').addEventListener('click',()=>{
+    if(pvKey&&confirm('이 사진을 삭제하시겠습니까?')){ deletePhoto(pvKey); closeViewer(); }
+  });
+  document.getElementById('cArea').addEventListener('change',e=>{
+    if(e.target.matches('input[data-df]')){ updNgSum(); save(); }
+  });
+  document.getElementById('cArea').addEventListener('input',e=>{
+    if(e.target.matches('input[data-nt]')){ updNgSum(); save(); }
+  });
+  document.getElementById('qNav').addEventListener('click',e=>{
+    const c=e.target.closest('.qchip');
+    if(!c)return;
+    const room=document.getElementById('r'+c.dataset.nav);
+    room.classList.remove('coll');
+    room.scrollIntoView({block:'start'});
+  });
+  document.querySelectorAll('input[data-info]').forEach(i=>i.addEventListener('input',save));
+  document.getElementById('memoAll').addEventListener('input',save);
+  document.getElementById('copyBtn').addEventListener('click',copySummary);
+  document.getElementById('printBtn').addEventListener('click',()=>window.print());
+  document.getElementById('resetBtn').addEventListener('click',resetAll);
+  document.getElementById('togAllBtn').addEventListener('click',togAll);
+
+  const restored=load();
+  if(!restored){
+    const d=document.getElementById('inspDate');
+    if(d&&!d.value)d.value=new Date().toISOString().split('T')[0];
+  }
+  upd();
+  if(restored)toast('이전 점검 내용을 불러왔습니다');
+
+  // 사진 복원 (비동기)
+  idbOpen().then(async db=>{
+    pdb=db;
+    if(!pdb)return;
+    const all=await idbAll();
+    if(!all.length)return;
+    all.forEach(rec=>{ (photoMap[rec.tid]=photoMap[rec.tid]||[]).push({key:rec.key,data:rec.data}); });
+    Object.keys(photoMap).forEach(tid=>{
+      photoMap[tid].sort((a,b)=>a.key<b.key?-1:1);
+      renderPhotos(tid);
+    });
+    updNgSum();
+  });
+});
+</script>
+</body>
+</html>
